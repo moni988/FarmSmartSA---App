@@ -3,4 +3,5 @@ beautifulsoup4
 lxml
 streamlit
 deep_translator
- 
+pandas
+plotly 
