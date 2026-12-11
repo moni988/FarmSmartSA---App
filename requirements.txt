@@ -3,5 +3,4 @@ beautifulsoup4
 lxml
 streamlit
 deep_translator
-folium
-streamlit - folium 
+ 
