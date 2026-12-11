@@ -78,10 +78,10 @@ province_coords = {
     "Northern Cape - Kimberley": (-28.7282, 24.7499)
 }
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 , tab11= st.tabs([
     T("1 Weather"), T("2 Plant Scanner"), T("3 Soil Scanner"),
     T("4 Soil Library"), T("5 Library"), T("6 Assistant"),
-    T("7 OSINT"), T("8 Disaster"), T("9 Business"), T("10 More")
+    T("7 OSINT"), T("8 Disaster"), T("9 Business"), T("10 More"), T("11 Soil Map")
 ])
 
 with tab1:
@@ -519,3 +519,53 @@ with tab10:
     st.divider()
     st.write(T("Compare with SA:"))
     st.write(T(f"SA Highveld is similar to: China North & Ukraine Chernozem"))
+# --- SOIL MAP: RED = NEEDS LIME, GREEN = GREAT SOIL ---
+st.header(T("🗺️ Soil Map - Where To Put Lime"))
+
+st.write(T("🔴 Red = Needs Lime - Soil is sour"))
+st.write(T("🟢 Green = Great Soil - No lime needed"))
+
+# 1. Your fields - Change these to YOUR real fields
+# pH below 5.5 = needs lime = RED
+# pH 5.5 and above = great = GREEN
+soil_fields = [
+    {"name": "Field 1", "lat": -29.85, "lon": 31.02, "ph": 4.8},
+    {"name": "Field 2", "lat": -29.86, "lon": 31.03, "ph": 6.2},
+    {"name": "Field 3", "lat": -29.84, "lon": 31.01, "ph": 5.0},
+]
+
+# 2. Draw the map
+import folium
+from streamlit_folium import st_folium
+
+m = folium.Map(location=[-29.85, 31.02], zoom_start=13)
+
+for field in soil_fields:
+    # RED if needs lime, GREEN if great
+    if field["ph"] < 5.5:
+        color = "red"
+        status = T("NEEDS LIME")
+    else:
+        color = "green"
+        status = T("GREAT SOIL")
+
+    # Red / Green CIRCLE on the field
+    folium.CircleMarker(
+        location=[field["lat"], field["lon"]],
+        radius=20,
+        color=color,
+        fill=True,
+        fill_color=color,
+        popup=f"{field['name']} - pH {field['ph']} - {status}"
+    ).add_to(m)
+
+    # Red / Green LINE around the field
+    folium.Circle(
+        location=[field["lat"], field["lon"]],
+        radius=200,
+        color=color,
+        weight=4,
+        fill=False
+    ).add_to(m)
+
+st_folium(m, width=700, height=400)
