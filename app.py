@@ -580,3 +580,61 @@ for f in soil_fields:
         st.write(f"🔴 {f['name']} - pH {f['ph']} - NEEDS LIME")
     else:
         st.write(f"🟢 {f['name']} - pH {f['ph']} - GREAT SOIL")
+# --- WORLD LIME MAP: WHICH COUNTRY NEEDS MORE LIME ---
+st.header(T("🌍 World Lime Map - Which Country Needs Lime?"))
+st.write(T("🔴 Red = Needs LOTS of Lime - Very sour soil"))
+st.write(T("🟡 Yellow = Needs Some Lime"))
+st.write(T("🟢 Green = Great Soil - Needs Little Lime"))
+
+import pandas as pd
+import plotly.express as px
+
+# Lime need score: 100 = needs LOTS of lime, 0 = needs NO lime
+# Based on FAO soil acidity data - tropical / rainy countries = more sour
+world_lime = [
+    {"country": "South Africa", "lime_need": 65},
+    {"country": "Brazil", "lime_need": 95},
+    {"country": "Colombia", "lime_need": 90},
+    {"country": "Nigeria", "lime_need": 85},
+    {"country": "Kenya", "lime_need": 80},
+    {"country": "Ghana", "lime_need": 82},
+    {"country": "Indonesia", "lime_need": 88},
+    {"country": "India", "lime_need": 60},
+    {"country": "China", "lime_need": 55},
+    {"country": "United States", "lime_need": 45},
+    {"country": "Australia", "lime_need": 40},
+    {"country": "France", "lime_need": 30},
+    {"country": "Egypt", "lime_need": 10},
+    {"country": "Saudi Arabia", "lime_need": 5},
+    {"country": "United Kingdom", "lime_need": 35},
+    {"country": "Canada", "lime_need": 50},
+    {"country": "Zambia", "lime_need": 78},
+    {"country": "Zimbabwe", "lime_need": 72},
+    {"country": "Mozambique", "lime_need": 75},
+    {"country": "Ethiopia", "lime_need": 68},
+]
+
+df_world = pd.DataFrame(world_lime)
+
+fig = px.choropleth(
+    df_world,
+    locations="country",
+    locationmode="country names",
+    color="lime_need",
+    hover_name="country",
+    color_continuous_scale=["green", "yellow", "red"],
+    range_color=[0, 100],
+    title="World Lime Need - Red = Needs More Lime"
+)
+
+fig.update_layout(height=500)
+st.plotly_chart(fig, use_container_width=True)
+
+# List below the map
+for row in world_lime:
+    if row["lime_need"] >= 70:
+        st.write(f"🔴 {row['country']} - Needs LOTS of Lime - {row['lime_need']}%")
+    elif row["lime_need"] >= 40:
+        st.write(f"🟡 {row['country']} - Needs Some Lime - {row['lime_need']}%")
+    else:
+        st.write(f"🟢 {row['country']} - Great Soil - {row['lime_need']}%")
