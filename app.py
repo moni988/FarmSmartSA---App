@@ -460,7 +460,7 @@ with tab8:
             
             # Mock live status - replace with real API later
             if disaster == "Flood":
-                st.error(T(f"⚠️ ACTIVE: Sentinel-1"))detected high soil moisture - Eastern Cape & KZN | {datetime.now().strftime('%Y-%m-%d')}")
+                st.error(T(f"⚠️ ACTIVE: Sentinel-1")detected high soil moisture - Eastern Cape & KZN | {datetime.now().strftime('%Y-%m-%d')}")
             elif disaster == "Drought":
                 st.warning("⚠️ WATCH: NDMC - Below normal rainfall forecast for next 7 days")
             else:
