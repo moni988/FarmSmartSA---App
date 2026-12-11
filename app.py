@@ -534,36 +534,49 @@ soil_fields = [
     {"name": "Field 3", "lat": -29.84, "lon": 31.01, "ph": 5.0},
 ]
 
-# 2. Draw the map
+# --- SOIL MAP: RED = NEEDS LIME, GREEN = GREAT SOIL ---
+import pandas as pd
+import pydeck as pdk
 
-m = folium.Map(location=[-29.85, 31.02], zoom_start=13)
+soil_fields = [
+    {"name": "Field 1", "lat": -29.85, "lon": 31.02, "ph": 4.8},
+    {"name": "Field 2", "lat": -29.86, "lon": 31.03, "ph": 6.2},
+    {"name": "Field 3", "lat": -29.84, "lon": 31.01, "ph": 5.0},
+]
 
-for field in soil_fields:
-    # RED if needs lime, GREEN if great
-    if field["ph"] < 5.5:
-        color = "red"
-        status = T("NEEDS LIME")
+# Make colour: RED if needs lime, GREEN if great
+for f in soil_fields:
+    if f["ph"] < 5.5:
+        f["color"] = [255, 0, 0]  # RED
+        f["status"] = "NEEDS LIME"
     else:
-        color = "green"
-        status = T("GREAT SOIL")
+        f["color"] = [0, 200, 0]  # GREEN
+        f["status"] = "GREAT SOIL"
 
-    # Red / Green CIRCLE on the field
-    folium.CircleMarker(
-        location=[field["lat"], field["lon"]],
-        radius=20,
-        color=color,
-        fill=True,
-        fill_color=color,
-        popup=f"{field['name']} - pH {field['ph']} - {status}"
-    ).add_to(m)
+df = pd.DataFrame(soil_fields)
 
-    # Red / Green LINE around the field
-    folium.Circle(
-        location=[field["lat"], field["lon"]],
-        radius=200,
-        color=color,
-        weight=4,
-        fill=False
-    ).add_to(m)
+st.pydeck_chart(pdk.Deck(
+    map_style=None,
+    initial_view_state=pdk.ViewState(
+        latitude=-29.85,
+        longitude=31.02,
+        zoom=13,
+    ),
+    layers=[
+        pdk.Layer(
+            "ScatterplotLayer",
+            data=df,
+            get_position="[lon, lat]",
+            get_color="color",
+            get_radius=200,
+            pickable=True,
+        ),
+    ],
+    tooltip={"text": "{name}\n pH {ph}\n {status}"}
+))
 
-st_folium(m, width=700, height=400)
+for f in soil_fields:
+    if f["ph"] < 5.5:
+        st.write(f"🔴 {f['name']} - pH {f['ph']} - NEEDS LIME")
+    else:
+        st.write(f"🟢 {f['name']} - pH {f['ph']} - GREAT SOIL")
