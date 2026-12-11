@@ -353,7 +353,7 @@ with tab7:
             else:
                 st.warning(T("Site blocked - using backup prices"))
         except Exception as e:
-            st.error(T(f"Market site busy"):+ f " {e}")
+            st.error(T(f"Market site busy"))
 
     def scan_subsidies():
              st.subheader(T("💰 Government Support - Live Scan"))
