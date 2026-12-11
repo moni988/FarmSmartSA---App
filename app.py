@@ -535,8 +535,6 @@ soil_fields = [
 ]
 
 # 2. Draw the map
-import folium
-from streamlit_folium import st_folium
 
 m = folium.Map(location=[-29.85, 31.02], zoom_start=13)
 
