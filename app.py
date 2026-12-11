@@ -460,11 +460,10 @@ with tab8:
             
             # Mock live status - replace with real API later
             if disaster == "Flood":
-                st.error(f"⚠️ ACTIVE: Sentinel-1")detected high soil moisture - Eastern Cape & KZN | {datetime.now().strftime('%Y-%m-%d')}")
-            elif disaster == "Drought":
-                st.warning("⚠️ WATCH: NDMC - Below normal rainfall forecast for next 7 days")
+                st.error(T(f"⚠️ ACTIVE: Sentinel-1"))
+                st.warning(T("⚠️ WATCH: NDMC - Below normal rainfall forecast for next 7 days"))
             else:
-                st.success(f"✅ No active {disaster} warning today - SAWS")
+                st.success(T(f"✅ No active {disaster} warning today - SAWS"))
 
             st.markdown("**Solution Card:**")
             for action in data["actions"]:
@@ -480,7 +479,7 @@ with tab8:
     st.info("💡 Tip: Connect this tab to real APIs - SAWS FTP, NDMC RSS, SentinelHub API with your API key")
 
 with tab9:
-    st.header("Business Kit")
+    st.header(T("Business Kit"))
     lotion = st.number_input("Lotion", 41)
     cream = st.number_input("Cream", 100)
     st.metric("Sales", f"R{lotion*120 + cream*95}")
@@ -488,8 +487,8 @@ with tab9:
 
 # ===== TAB 10 - INTERNATIONAL SOIL LIBRARY =====
 with tab10:
-    st.header("🌍 International Soil Library")
-    st.write("China, Europe & SADC - All Soils")
+    st.header(T("🌍 International Soil Library"))
+    st.write(T("China, Europe & SADC - All Soils"))
 
     countries_data = {
         "China - North (Black Soil)": {"soil": "Mollisols - Black soil like Free State", "ph": "6.0-7.0", "crops": "Maize, Soya, Wheat", "desc": "Same as Highveld, very fertile"},
@@ -518,5 +517,5 @@ with tab10:
         st.info(info["desc"])
 
     st.divider()
-    st.write("Compare with SA:")
-    st.write(f"SA Highveld is similar to: China North & Ukraine Chernozem")
+    st.write(T("Compare with SA:"))
+    st.write(T(f"SA Highveld is similar to: China North & Ukraine Chernozem"))
