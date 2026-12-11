@@ -36,20 +36,18 @@ lang_name = st.sidebar.selectbox("Choose", list(LANGUAGES.keys()), index=list(LA
 st.session_state.lang_name = lang_name
 lang_code = LANGUAGES[lang_name]
 
-@st.cache_data(show_spinner=False)
-def auto_translate(text, target_code):
-    if not text or target_code == "en":
-        return text
-    try:
-        from deep_translator import GoogleTranslator
-        return GoogleTranslator(source='en', target=target_code).translate(text)
-    except:
-        return text
+# --- SIMPLE DICTIONARY - NO GOOGLE, NEVER BREAKS ---
+TRANSLATIONS = {
+    "Soil Map - Which Field Needs Lime?": {"zu": "Imephu Yomhlabathi - Iyiphi Insimu Edinga I-lime?", "xh": "Imephu Yomhlaba - Yeyiphi Intsimi Efuna Ikalika?"},
+    "World Lime Map - Which Country Needs Lime?": {"zu": "Imephu Yomhlaba Wonke - Iliphi Izwe Elidinga I-lime?", "xh": "Imephu Yekalika Yehlabathi - Leliphi Ilizwe Elifuna Ikalika?"},
+    "NEEDS LIME - Put lime HERE": {"zu": "IDINGA I-LIME - Faka i-lime LAPHA", "xh": "IFUNA IKALIKA - Faka ikalika APHA"},
+    "GREAT SOIL - No lime needed": {"zu": "UMHLABATHI OMUHLE - Akudingeki i-lime", "xh": "UMHLABA OMHLE - Akufuneki ikalika"},
+}
 
 def T(text):
-    if lang_code == "en" or not text or not isinstance(text, str):
+    if lang_code == "en" or not text:
         return text
-    return auto_translate(text, lang_code)
+    return TRANSLATIONS.get(text, {}).get(lang_code, text)
 
 st.title(T("🌿 FarmSmartSA v4 - Fixed W"))
 st.caption(T(f"Matatiele Mapeng | {datetime.now().date()} | Language: {lang_name}"))
