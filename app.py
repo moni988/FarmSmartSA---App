@@ -353,7 +353,7 @@ with tab7:
             else:
                 st.warning(T("Site blocked - using backup prices"))
         except Exception as e:
-            st.error(T(f"Market site busy: {e}"))
+            st.error(T(f"Market site busy"):+ f " {e}")
 
     def scan_subsidies():
              st.subheader(T("💰 Government Support - Live Scan"))
@@ -460,7 +460,7 @@ with tab8:
             
             # Mock live status - replace with real API later
             if disaster == "Flood":
-                st.error(f"⚠️ ACTIVE: Sentinel-1 detected high soil moisture - Eastern Cape & KZN | {datetime.now().strftime('%Y-%m-%d')}")
+                st.error(T(f"⚠️ ACTIVE: Sentinel-1"))detected high soil moisture - Eastern Cape & KZN | {datetime.now().strftime('%Y-%m-%d')}")
             elif disaster == "Drought":
                 st.warning("⚠️ WATCH: NDMC - Below normal rainfall forecast for next 7 days")
             else:
