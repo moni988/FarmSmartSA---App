@@ -636,13 +636,6 @@ for row in world_lime:
         st.write(f"🟡 {row['country']} - Needs Some Lime - {row['lime_need']}%")
     else:
         st.write(f"🟢 {row['country']} - Great Soil - {row['lime_need']}%")
-# --- CLASSIFY BY HOUSE ADDRESS - TYPE ADDRESS, GET SOIL CLASS ---
-st.markdown("---")
-st.subheader("🏠 Classify Soil By Your House Address")
-st.caption("Type your house address - we will find your soil and classify it!")
-
-address = st.text_input("Your House Address", "12 Main Road, Chatsworth, Durban, South Africa")
-
 if st.button("🔍 CLASSIFY MY SOIL"):
     if not address:
         st.warning("Please type your address first!")
@@ -651,50 +644,71 @@ if st.button("🔍 CLASSIFY MY SOIL"):
             try:
                 import requests
 
-                # STEP 1 - Address -> GPS (Latitude, Longitude) - FREE
+                # Use a proper browser header - this stops the block!
+                HEADERS = {"User-Agent": "SoilClassifierApp/1.0 - For Farming Education - contact: soilapp@example.com", "Accept": "application/json"}
+
+                # STEP 1 - Address -> GPS
                 geo_url = "https://nominatim.openstreetmap.org/search"
-                geo = requests.get(geo_url, params={"q": address, "format": "json", "limit": 1}, headers={"User-Agent": "SoilApp"}, timeout=15).json()
+                r1 = requests.get(geo_url, params={"q": address, "format": "json", "limit": 1}, headers=HEADERS, timeout=20)
                 
+                if r1.status_code != 200 or not r1.text.strip().startswith("["):
+                    st.error(f"❌ Address search blocked (Code {r1.status_code}). Try again in 10 seconds, or try a simpler address like 'Chatsworth, Durban'")
+                    st.stop()
+                
+                geo = r1.json()
                 if not geo:
                     st.error("❌ Could not find that address. Try: Street + Town + Province, e.g. 'Main Road, Matatiele, Eastern Cape'")
+                    st.stop()
+
+                lat = float(geo[0]["lat"])
+                lon = float(geo[0]["lon"])
+                found_name = geo[0]["display_name"]
+                st.success(f"📍 Found: {found_name}")
+                st.map([{"lat": lat, "lon": lon}])
+
+                # STEP 2 - GPS -> Soil pH - FIXED PARAMS!
+                soil_url = "https://rest.isric.org/soilgrids/v2.0/properties/query"
+                # SoilGrids needs each property separate, not as a list!
+                params = [("lon", lon), ("lat", lat), ("depth", "0-5cm"), ("value", "mean"),
+                          ("property", "phh2o"), ("property", "soc"), ("property", "clay"), ("property", "sand")]
+                r2 = requests.get(soil_url, params=params, headers=HEADERS, timeout=25)
+
+                if r2.status_code != 200 or not r2.text.strip().startswith("{"):
+                    st.error(f"❌ Soil server is busy (Code {r2.status_code}). SoilGrids is sometimes slow - please tap CLASSIFY again!")
+                    st.stop()
+
+                soil = r2.json()
+                props = {p["name"]: p["depths"][0]["values"]["mean"] for p in soil["properties"]["layers"]}
+                ph = props.get("phh2o", 0) / 10
+                soc = props.get("soc", 0) / 10
+                clay = props.get("clay", 0) / 10
+                sand = props.get("sand", 0) / 10
+
+                st.markdown(f"### 🧪 Your Soil Test for {address}")
+                st.write(f"**pH:** {ph:.1f} | **Organic Matter:** {soc:.1f} g/kg | **Clay:** {clay:.0f}% | **Sand:** {sand:.0f}%")
+
+                # STEP 3 - CLASSIFY!
+                if ph >= 6.0 and ph <= 7.2 and soc > 2.0:
+                    st.success(f"🏆 CLASS: RICH / VERY RICH! pH {ph:.1f}")
+                    st.write("✅ Healthy soil! Grow: Maize, Spinach, Beans, Cabbage, Tomatoes!")
+                    st.write("💡 Keep it healthy: Add compost once a month.")
+                elif ph >= 5.5 and soc > 1.0:
+                    st.warning(f"🟡 CLASS: FAIR / OK - pH {ph:.1f}")
+                    st.write("⚠️ Soil is OK. Needs: A little lime + compost + kraal manure.")
+                    st.write("🌱 Grow: Sweet potato, Madumbe, Beans")
+                elif ph >= 5.0:
+                    st.error(f"🔴 CLASS: POOR - pH {ph:.1f} - Too Sour!")
+                    st.write("❌ Needs: LOTS of lime + kraal manure + compost.")
+                    st.write("🌱 Grow first: Beans + Cowpeas to fix soil, then maize later.")
                 else:
-                    lat = float(geo[0]["lat"])
-                    lon = float(geo[0]["lon"])
-                    found_name = geo[0]["display_name"]
-                    st.success(f"📍 Found: {found_name}")
-                    st.map([{"lat": lat, "lon": lon}])
+                    st.error(f"🚨 CLASS: VERY POOR - SICK SOIL! pH {ph:.1f}")
+                    st.write("🚨 Do NOT plant maize yet - it will fail!")
+                    st.write("🛠️ Fix first: 1. Lime, 2. Kraal manure, 3. Compost, 4. Wait 2 weeks, then plant beans.")
 
-                    # STEP 2 - GPS -> Soil pH from SoilGrids - FREE, No Key!
-                    soil_url = "https://rest.isric.org/soilgrids/v2.0/properties/query"
-                    soil = requests.get(soil_url, params={"lon": lon, "lat": lat, "property": ["phh2o", "soc", "clay", "sand"], "depth": "0-5cm", "value": "mean"}, timeout=20).json()
+            except Exception as e:
+                st.error(f"Could not check soil right now. Tap CLASSIFY again in 10 seconds. Error: {e}")
+
                     
-                    # Get pH - SoilGrids gives pH x 10, so divide by 10
-                    props = {p["name"]: p["depths"][0]["values"]["mean"] for p in soil["properties"]["layers"]}
-                    ph = props.get("phh2o", 0) / 10
-                    soc = props.get("soc", 0) / 10  # Organic matter
-                    clay = props.get("clay", 0) / 10
-                    sand = props.get("sand", 0) / 10
-
-                    st.markdown(f"### 🧪 Your Soil Test for {address}")
-                    st.write(f"**pH:** {ph:.1f} | **Organic Matter:** {soc:.1f} g/kg | **Clay:** {clay:.0f}% | **Sand:** {sand:.0f}%")
-
-                    # STEP 3 - CLASSIFY!
-                    if ph >= 6.0 and ph <= 7.2 and soc > 2.0:
-                        st.success(f"🏆 CLASS: RICH / VERY RICH! pH {ph:.1f}")
-                        st.write("✅ Healthy soil! Grow: Maize, Spinach, Beans, Cabbage, Tomatoes!")
-                        st.write("💡 Keep it healthy: Add compost once a month.")
-                    elif ph >= 5.5 and soc > 1.0:
-                        st.warning(f"🟡 CLASS: FAIR / OK - pH {ph:.1f}")
-                        st.write("⚠️ Soil is OK. Needs: A little lime + compost + kraal manure.")
-                        st.write("🌱 Grow: Sweet potato, Madumbe, Beans")
-                    elif ph >= 5.0:
-                        st.error(f"🔴 CLASS: POOR - pH {ph:.1f} - Too Sour!")
-                        st.write("❌ Needs: LOTS of lime + kraal manure + compost.")
-                        st.write("🌱 Grow first: Beans + Cowpeas to fix soil, then maize later.")
-                    else:
-                        st.error(f"🚨 CLASS: VERY POOR - SICK SOIL! pH {ph:.1f}")
-                        st.write("🚨 Do NOT plant maize yet - it will fail!")
-                        st.write("🛠️ Fix first: 1. Lime, 2. Kraal manure, 3. Compost, 4. Wait 2 weeks, then plant beans.")
 
             except Exception as e:
                 st.error(f"Could not check soil right now. Check internet and try again. Error: {e}")
