@@ -740,7 +740,6 @@ lang = st.selectbox("Choose Language:",
 
 # Map to Google codes
 lang_code = {"English": "en", "isiZulu": "zu", "isiXhosa": "xh", "Sesotho": "st", "Afrikaans": "af"}[lang]
-
 if st.button("🔊 AI TALK - Listen To Your Result"):
     tts = gTTS(text=soil_result, lang=lang_code)
     audio_bytes = io.BytesIO()
