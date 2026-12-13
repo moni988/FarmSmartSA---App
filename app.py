@@ -738,13 +738,16 @@ soil_result = "Your soil in Matatiele is RICH. Good for spinach and cabbage. Tom
 lang = st.selectbox("Choose Language:", 
     ["English", "isiZulu", "isiXhosa", "Sesotho", "Afrikaans"])
 
-# Map to Google codes
-lang_code = {"English": "en", "isiZulu": "zu", "isiXhosa": "xh", "Sesotho": "st", "Afrikaans": "af"}[lang]
-if st.button("🔊 AI TALK - Listen To Your Result"):
-    tts = gTTS(text=soil_result, lang=lang_code)
-    audio_bytes = io.BytesIO()
-    tts.write_to_fp(audio_bytes)
-    st.audio(audio_bytes, format="audio/mp3")
-    st.success(f"🤖 AI is now talking in {lang}!")
-if st.button("🤖 WATCH AI PERSON TALK"):
-    st.video("https://youtube.com/watch?v=YOUR_AI_VIDEO")
+# 🔊 AI TALK - No library needed, uses phone voice
+if st.button("🔊 AI TALK - Listen To Your Result", use_container_width=True):
+    speak_text = "Your soil is rich. Good for spinach and cabbage. Tomorrow it will rain in Matatiele."
+    st.components.v1.html(f"""
+        <button onclick="speak()" style="background:#4CAF50;color:white;padding:14px 20px;border:none;border-radius:12px;font-size:16px;width:100%;font-weight:bold;">▶️ Tap To Hear AI Talk</button>
+        <script>
+        function speak(){{
+            var msg = new SpeechSynthesisUtterance("{speak_text}");
+            msg.lang = "en-ZA";
+            window.speechSynthesis.speak(msg);
+        }}
+        </script>
+    """, height=70)
