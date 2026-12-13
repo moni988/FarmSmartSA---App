@@ -734,5 +734,5 @@ if st.button("🔊 AI TALK - Listen To Your Result"):
     tts.write_to_fp(audio_bytes)
     st.audio(audio_bytes, format="audio/mp3")
     st.success(f"🤖 AI is now talking in {lang}!")
-    if st.button("🤖 WATCH AI PERSON TALK"):
+if st.button("🤖 WATCH AI PERSON TALK"):
     st.video("https://youtube.com/watch?v=YOUR_AI_VIDEO")
