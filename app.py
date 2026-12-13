@@ -715,8 +715,21 @@ if classify_btn:
             except Exception as e:
                 st.error(f"Could not check soil right now. Tap CLASSIFY again in 10 seconds. Error: {e}")
 import streamlit as st
-from gtts import gTTS
-import io
+# 🔊 AI TALK - Uses phone's own voice, no install needed
+if st.button("🔊 AI TALK - Listen To Your Result", use_container_width=True):
+    # This is your soil result text
+    speak_text = "Your soil in Matatiele is rich. Good for spinach and cabbage. Tomorrow it will rain."
+    # HTML code that makes the phone talk
+    st.components.v1.html(f"""
+        <button onclick="speak()" style="background:#4CAF50;color:white;padding:12px 20px;border:none;border-radius:10px;font-size:16px;width:100%;">▶️ Tap To Hear AI Talk</button>
+        <script>
+        function speak(){{
+            var msg = new SpeechSynthesisUtterance("{speak_text}");
+            msg.lang = "en-ZA";
+            window.speechSynthesis.speak(msg);
+        }}
+        </script>
+    """, height=70)
 
 # Your soil result - example
 soil_result = "Your soil in Matatiele is RICH. Good for spinach and cabbage. Tomorrow it will rain."
