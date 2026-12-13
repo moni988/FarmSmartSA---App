@@ -751,16 +751,29 @@ if st.button("🔊 AI TALK - Listen To Your Result", key="ai_talk_2", use_contai
         }}
         </script>
     """, height=70)
-# --- 🤟 SASL ONLY - FIXED TO SHOW ONLY SASL, NOT ASL ---
-if st.button(f"🤟 Show SASL Sign For {sasl_day}", key="sasl_show_sasl_only", use_container_width=True):
-    if "Rain" in sasl_weather:
-        st.success(f"🤟 SASL for {sasl_day}: RAIN")
-        # Use "South African Sign Language" - stops ASL videos
+# --- 🤟 SASL ONLY - FINAL CLEAN VERSION - PASTE ONCE ONLY ---
+st.markdown("### 🤟 Sign Language (SASL)")
+
+sasl_day_final = st.selectbox(
+    "Which day do you want to see in SASL?",
+    ["TODAY", "Tomorrow", "Day 3", "Day 4", "Day 5"],
+    key="sasl_day_final_unique_001"
+)
+
+sasl_weather_final = st.selectbox(
+    f"What is the weather on {sasl_day_final}?",
+    ["🌧️ Rain", "☀️ Sunny", "⛅ Cloudy"],
+    key="sasl_weather_final_unique_001"
+)
+
+if st.button(f"🤟 Show SASL Sign For {sasl_day_final}", key="sasl_show_final_unique_001", use_container_width=True):
+    if "Rain" in sasl_weather_final:
+        st.success(f"🤟 SASL for {sasl_day_final}: RAIN")
         st.link_button("▶️ Watch SASL: RAIN - South African", "https://www.youtube.com/results?search_query=South+African+Sign+Language+rain", use_container_width=True)
-        st.write("✅ Tap the FIRST video - O Rain Come (SASL) - That is the correct one")
-    elif "Sunny" in sasl_weather:
-        st.success(f"🤟 SASL for {sasl_day}: SUNNY")
+        st.write("✅ Tap the FIRST video - O Rain Come (SASL)")
+    elif "Sunny" in sasl_weather_final:
+        st.success(f"🤟 SASL for {sasl_day_final}: SUNNY")
         st.link_button("▶️ Watch SASL: SUN - South African", "https://www.youtube.com/results?search_query=South+African+Sign+Language+sun", use_container_width=True)
     else:
-        st.success(f"🤟 SASL for {sasl_day}: CLOUDY / WEATHER")
+        st.success(f"🤟 SASL for {sasl_day_final}: CLOUDY / WEATHER")
         st.link_button("▶️ Watch SASL: WEATHER - South African", "https://www.youtube.com/results?search_query=South+African+Sign+Language+weather", use_container_width=True)
