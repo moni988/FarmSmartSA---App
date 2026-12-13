@@ -714,3 +714,25 @@ if classify_btn:
 
             except Exception as e:
                 st.error(f"Could not check soil right now. Tap CLASSIFY again in 10 seconds. Error: {e}")
+import streamlit as st
+from gtts import gTTS
+import io
+
+# Your soil result - example
+soil_result = "Your soil in Matatiele is RICH. Good for spinach and cabbage. Tomorrow it will rain."
+
+# Language buttons
+lang = st.selectbox("Choose Language:", 
+    ["English", "isiZulu", "isiXhosa", "Sesotho", "Afrikaans"])
+
+# Map to Google codes
+lang_code = {"English": "en", "isiZulu": "zu", "isiXhosa": "xh", "Sesotho": "st", "Afrikaans": "af"}[lang]
+
+if st.button("🔊 AI TALK - Listen To Your Result"):
+    tts = gTTS(text=soil_result, lang=lang_code)
+    audio_bytes = io.BytesIO()
+    tts.write_to_fp(audio_bytes)
+    st.audio(audio_bytes, format="audio/mp3")
+    st.success(f"🤖 AI is now talking in {lang}!")
+    if st.button("🤖 WATCH AI PERSON TALK"):
+    st.video("https://youtube.com/watch?v=YOUR_AI_VIDEO")
