@@ -751,31 +751,16 @@ if st.button("🔊 AI TALK - Listen To Your Result", key="ai_talk_2", use_contai
         }}
         </script>
     """, height=70)
-# --- 🤟 SASL ONLY - FIXED VERSION ---
-st.markdown("### 🤟 Sign Language (SASL)")
-
-sasl_day = st.selectbox(
-    "Which day do you want to see in SASL?",
-    ["TODAY", "Tomorrow", "Day 3", "Day 4", "Day 5"],
-    key="sasl_day_fixed"
-)
-
-sasl_weather = st.selectbox(
-    f"What is the weather on {sasl_day}?",
-    ["🌧️ Rain", "☀️ Sunny", "⛅ Cloudy"],
-    key="sasl_weather_fixed"
-)
-
-if st.button(f"🤟 Show SASL Sign For {sasl_day}", key="sasl_show_fixed", use_container_width=True):
+# --- 🤟 SASL ONLY - FIXED TO SHOW ONLY SASL, NOT ASL ---
+if st.button(f"🤟 Show SASL Sign For {sasl_day}", key="sasl_show_sasl_only", use_container_width=True):
     if "Rain" in sasl_weather:
         st.success(f"🤟 SASL for {sasl_day}: RAIN")
-        # This opens YouTube and searches SASL RAIN automatically
-        st.link_button("▶️ Watch SASL: RAIN on YouTube", "https://www.youtube.com/results?search_query=SASL+rain+sign", use_container_width=True)
-        st.write("👆 Tap the first video - you will see someone signing RAIN")
-        st.write("💡 In Handlab, you can also type RAIN in the search box like in your screenshot")
+        # Use "South African Sign Language" - stops ASL videos
+        st.link_button("▶️ Watch SASL: RAIN - South African", "https://www.youtube.com/results?search_query=South+African+Sign+Language+rain", use_container_width=True)
+        st.write("✅ Tap the FIRST video - O Rain Come (SASL) - That is the correct one")
     elif "Sunny" in sasl_weather:
         st.success(f"🤟 SASL for {sasl_day}: SUNNY")
-        st.link_button("▶️ Watch SASL: SUN on YouTube", "https://www.youtube.com/results?search_query=SASL+sun+sign", use_container_width=True)
+        st.link_button("▶️ Watch SASL: SUN - South African", "https://www.youtube.com/results?search_query=South+African+Sign+Language+sun", use_container_width=True)
     else:
         st.success(f"🤟 SASL for {sasl_day}: CLOUDY / WEATHER")
-        st.link_button("▶️ Watch SASL: WEATHER on YouTube", "https://www.youtube.com/results?search_query=SASL+weather+sign", use_container_width=True)
+        st.link_button("▶️ Watch SASL: WEATHER - South African", "https://www.youtube.com/results?search_query=South+African+Sign+Language+weather", use_container_width=True)
