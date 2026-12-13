@@ -739,7 +739,7 @@ lang = st.selectbox("Choose Language:",
     ["English", "isiZulu", "isiXhosa", "Sesotho", "Afrikaans"])
 
 # 🔊 AI TALK - No library needed, uses phone voice
-if st.button("🔊 AI TALK - Listen To Your Result", use_container_width=True):
+if st.button("🔊 AI TALK - Listen To Your Result", key="ai_talk_2", use_container_width=True):
     speak_text = "Your soil is rich. Good for spinach and cabbage. Tomorrow it will rain in Matatiele."
     st.components.v1.html(f"""
         <button onclick="speak()" style="background:#4CAF50;color:white;padding:14px 20px;border:none;border-radius:12px;font-size:16px;width:100%;font-weight:bold;">▶️ Tap To Hear AI Talk</button>
